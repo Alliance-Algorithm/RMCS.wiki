@@ -120,3 +120,19 @@ vscode 将拉起一个 Docker 容器，容器中已配置好完整开发环境�
 执行这一步之前，需先在VScode内安装 [`Dev Containers 扩展`](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
 
 如果 Dev Containers 在启动时卡住很长一段时间，可以尝试 [这个解决方案](https://github.com/Alliance-Algorithm/RMCS/blob/main/docs/zh-cn/fix_devcontainer_stuck.md)
+
+## 编译项目
+
+完成上述步骤后，左下角应该会显示类似的文字，表示你正在一个 Docker 容器中工作
+
+<img width="349" height="161" alt="图片" src="https://github.com/user-attachments/assets/c61588c1-1acc-4439-acee-d44b97e4ca36" />
+
+此时新建一个终端。使用如下指令构建项目
+
+```bash
+# RMCS 为开发者预先准备好了丰富的开发脚本，具体在 .script/ 目录下
+build-rmcs
+```
+
+> 在 Windows WSL 开发的用户需要注意，全核编译 ROS2 包需要大量内存，由于 WSL 的局限性，一部分开发者可能会在编译时卡死，需要在 WSl 设置界面调整内存和线程分配
+> <img alt="08a0f0f03e52d2408b3ae7aaf8e7bd3a" src="https://github.com/user-attachments/assets/cae37a35-e161-48f1-9838-1f54eee73a61" />
