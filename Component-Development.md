@@ -30,7 +30,7 @@
 # 如何引入该框架
 
 ## 1. 创建项目（可选）
-通常来说，我们开发的各个模块代码都会放到rmcs_core这个包里面，这个包的结构是这样的
+通常来说，我们开发的各个模块代码都会放到 `rmcs_core` 这个包里面，这个包的结构是这样的
 
 <img alt="图片" src="https://github.com/user-attachments/assets/3413f465-db4a-4946-b317-d21ac579233c" />
 
