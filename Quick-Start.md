@@ -134,5 +134,37 @@ vscode 将拉起一个 Docker 容器，容器中已配置好完整开发环境�
 build-rmcs
 ```
 
-> 在 Windows WSL 开发的用户需要注意，全核编译 ROS2 包需要大量内存，由于 WSL 的局限性，一部分开发者可能会在编译时卡死，需要在 WSl 设置界面调整内存和线程分配
+> 在 Windows WSL 开发的用户需要注意，全核编译 ROS2 包需要大量内存，由于 WSL 的局限性，一部分开发者可能会在编译时卡死，需要在 WSl 设置界面调整内存和线程分配，分配更多的内存并减少逻辑处理数量
+> 
 > <img alt="08a0f0f03e52d2408b3ae7aaf8e7bd3a" src="https://github.com/user-attachments/assets/cae37a35-e161-48f1-9838-1f54eee73a61" />
+
+## 开发与热更新构建产物
+
+在本机简单测试，我们可以使用如下方式：
+
+```zsh
+ros2 launch rmcs_bringup rmcs.launch.py robot:=robot-name
+```
+
+这里的 `robot-name` 对应着 `rmcs_bringup/config/` 下面的一份 `.yaml` 文件，使用如下指令可以查看存在的配置文件
+
+```zsh
+ls ${RMCS_PATH}/rmcs_ws/src/rmcs_bringup/config/
+```
+
+<details>
+<summary>比如这个例子（点击展开）</summary>
+<pre><code class="language-zsh">
+ubuntu@creeper [22:04:31] [~] 
+-> % ros2 launch rmcs_bringup rmcs.launch.py robot:=tunnel-omni-infantry
+[INFO] [launch]: All log files can be found below /home/ubuntu/.ros/log/2025-12-10-22-04-32-405335-creeper-131324
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch.user]: Starting RMCS on robot 'tunnel-omni-infantry' -> tunnel-omni-infantry.yaml
+[INFO] [rmcs_executor-1]: process started with pid [131327]
+[rmcs_executor-1] [WARN] [1765375472.469565984] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[rmcs_executor-1] [WARN] [1765375472.469576704] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+[rmcs_executor-1] [ERROR] [1765375472.490965871] [librmcs]: No devices found with vendor id: 0xa11c
+[rmcs_executor-1] terminate called after throwing an instance of 'std::runtime_error'
+[rmcs_executor-1]   what():  Failed to init usb transfer for cboard, see log for detail.
+</code></pre>
+</details>
