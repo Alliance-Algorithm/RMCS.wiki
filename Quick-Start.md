@@ -254,7 +254,7 @@ attach-remote [-r 重启程序]
   ```
 ### 杂项配置
 
-- 阻止在开机时阻塞`A start job is running for wait for network to be configured.`
+- 阻止在开机时阻塞 `A start job is running for wait for network to be configured.`
   
   相关链接：[askubuntu.com/a/979493](https://askubuntu.com/a/979493)
   
