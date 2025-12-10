@@ -193,6 +193,12 @@ attach-remote [-r 重启程序]
 
 ## 配置运行时环境（机器人上）
 
+我们队伍目前所使用的是：`ubuntu-server:24.04`，之所以是 `server` 版本，是因为 RMCS 的所有工作流都是基于终端，且无 GUI 版本的系统可以为程序节省更多性能与空间
+
+以 `ssh` 为核心手段的调试工作流也避免了需要携带便携屏和外置键盘的窘迫境地，只需要一台轻薄本和一根网线，或者是一个 USB 转网口，即可愉快调试，而可视化调试则使用 `ROS2 Visualization Topic` 和视频推流，远比传统的远程桌面流畅
+
+> 建议装机并配置好网络后立刻切换到 `ssh` 会话进行下一步的配置，后续有大段脚本的输入需求
+
 ### 网络配置
 
 - 设置 Hostname: 
@@ -293,9 +299,23 @@ chsh -s $(which zsh)
 docker pull qzhhhi/rmcs-runtime:latest
 ```
 
-没有上述条件时，只能通过本机的代理环境下载好 `rmcs-runtime`，然后手动导出，再导入
+没有上述条件时，只能通过开发机的代理环境下载好 `rmcs-runtime`，然后手动导出，再导入
 
 ```bash
+# 在开发机上导出镜像
+docker pull qzhhhi/rmcs-runtime:latest
+docker save -o rmcs-runtime.rar qzhhhi/rmcs-runtime:latest
+
+# 通过 U 盘或者 `scp` 拷贝到机器人的环境中
+
 # 在机器人的环境中导入镜像
 docker load -i rmcs-runtime.tar
 ```
+
+最后启动 `rmcs-runtime`
+
+```bash
+docker run -d --restart=always --privileged --network=host -v /dev:/dev qzhhhi/rmcs-runtime
+```
+
+至此 `rmcs-runtime` 安装完毕
