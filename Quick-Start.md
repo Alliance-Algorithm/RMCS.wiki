@@ -1,6 +1,6 @@
-## 配置环境
-
 环境依赖：任意能够运行 Docker 的发行版，`Ubuntu`，`ArchLinux`，`Debain`，`WSL` 皆可
+
+## 配置开发环境
 
 ### 安装 Docker
 
@@ -189,4 +189,113 @@ sync-remote
 
 # 进入 RMCS 的终端会话中（托管在 `screen` 上）
 attach-remote [-r 重启程序]
+```
+
+## 配置运行时环境（机器人上）
+
+### 网络配置
+
+- 设置 Hostname: 
+  ```
+  sudo hostnamectl set-hostname 一个有意义的名字
+  ```
+- 配置 `netplan`
+
+  ```bash
+  # 获取网卡信息
+  ip ad
+  ```
+  
+  将下面指令中的 `<有线网卡名>` 和 `<无线网卡名>` 修改为上面步骤获得的信息，比如 `eno1` 和 `wlan0`
+  
+  然后修改 `wifis` 配置中的 `access-points`，放进终端中执行
+  
+  ```bash
+  # 创建文件
+  sudo tee /etc/netplan/99-rmcs-config.yaml > /dev/null <<'EOF'
+  network:
+    version: 2
+    ethernets:
+      <有线网卡名>:
+        optional: true
+        dhcp4: true
+        dhcp6: true
+        addresses:
+          - 169.254.233.233/16
+      usb-net:
+        match:
+          name: "enx*"
+        optional: true
+        dhcp4: true
+        dhcp6: true
+        addresses:
+          - 169.254.233.233/16
+    wifis:
+      <无线网卡名>:
+        optional: true
+        access-points:
+          AllianceTeam5.2G:
+            password: rm-alliance.icu
+        dhcp4: true
+        dhcp6: true
+  EOF
+  
+  # 修正权限
+  sudo chmod 600 /etc/netplan/99-rmcs-config.yaml
+  
+  # 应用配置
+  sudo netplan apply
+  ```
+### 杂项配置
+
+- 阻止在开机时阻塞`A start job is running for wait for network to be configured.`
+  
+  相关链接：[askubuntu.com/a/979493](https://askubuntu.com/a/979493)
+  
+  通常，将 `interface` 设为 `optional: true` (上面的配置文件中) 可以有效防止启动卡住，但为了以防万一，把下面的服务也禁用
+
+  ```bash
+  sudo systemctl disable systemd-networkd-wait-online.service &&
+  sudo systemctl mask systemd-networkd-wait-online.service
+  ```
+
+### 依赖安装
+
+在确保有网络的情况下，执行下面的脚本用于安装
+
+```bash
+# Docker 相关组件安装
+sudo apt-get update &&
+sudo apt-get -y install ca-certificates curl &&
+sudo install -m 0755 -d /etc/apt/keyrings &&
+sudo curl -fsSL https://mirrors.aliyun.com/docker-ce/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc &&
+sudo chmod a+r /etc/apt/keyrings/docker.asc &&
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://mirrors.aliyun.com/docker-ce/linux/ubuntu \
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null &&
+sudo apt-get update &&
+sudo apt-get -y install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin &&
+sudo usermod -aG docker $USER
+
+# 基础工具安装
+sudo apt install -y net-tools zsh &&
+curl -fsSL https://gitee.com/pocmon/ohmyzsh/raw/master/tools/install.sh | sh &&
+sed -i 's/ZSH_THEME=\"[a-z0-9\-]*\"/ZSH_THEME="af-magic"/g' .zshrc &&
+chsh -s $(which zsh)
+```
+
+### 导入 Docker 镜像
+
+如果非常幸运能够直连 Docker Hub，或者配置好了代理环境，可以直接拉取：
+
+```bash
+docker pull qzhhhi/rmcs-runtime:latest
+```
+
+没有上述条件时，只能通过本机的代理环境下载好 `rmcs-runtime`，然后手动导出，再导入
+
+```bash
+# 在机器人的环境中导入镜像
+docker load -i rmcs-runtime.tar
 ```
