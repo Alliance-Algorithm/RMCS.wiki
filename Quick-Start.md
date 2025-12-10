@@ -1,0 +1,122 @@
+## 配置环境
+
+环境依赖：任意能够运行 Docker 的发行版，`Ubuntu`，`ArchLinux`，`Debain`，`WSL` 皆可
+
+### 安装 Docker
+
+0. [各平台 Docker 安装指南](https://docs.docker.com/engine/install/)
+0. [不使用 Root 使用 Docker](https://docs.docker.com/engine/install/linux-postinstall/)
+
+随后确认 Docker 是否成功安装：
+
+```bash
+docker ps
+```
+
+它应该输出如下输出：
+
+```
+CONTAINER ID IMAGE COMMAND CREATED STATUS PORTS NAMES
+......
+```
+
+不出意料的，Docker Pull 会无法从 Docker Hub 拉取任何镜像，我们需要配置代理：
+
+```bash
+# 请自行把 http://127.0.0.1:7890 改为合适的代理地址。
+sudo mkdir -p /etc/systemd/system/docker.service.d &&
+sudo tee /etc/systemd/system/docker.service.d/proxy.conf << EOF
+[Service]
+Environment="HTTP_PROXY=http://127.0.0.1:7890/"
+Environment="HTTPS_PROXY=http://127.0.0.1:7890/"
+EOF
+sudo systemctl daemon-reload &&
+sudo systemctl restart docker
+```
+
+这时候就可以拉取镜像了，我们可以先拉取一个 `hello-world` 测试：
+
+```bash
+docker pull hello-world
+```
+
+<details>
+<summary>输出如下（点击展开）</summary>
+<pre><code class="language-bash">
+⋊> ~/w/a/o/RMCS on release/tunnel-omni-infantry  docker pull hello-world
+Using default tag: latest
+latest: Pulling from library/hello-world
+17eec7bbc9d7: Pull complete 
+ea52d2000f90: Download complete 
+Digest: sha256:d4aaab6242e0cace87e2ec17a2ed3d779d18fbfd03042ea58f2995626396a274
+Status: Downloaded newer image for hello-world:latest
+docker.io/library/hello-world:latest
+</code></pre>
+</details>
+
+最后运行这个镜像：
+
+```bash
+docker run --rm hello-world:latest
+```
+
+如果输出下面的输出，则代表配置完全成功，可以开始拉取团队镜像了
+
+<details>
+<summary>输出如下（点击展开）</summary>
+<pre><code class="language-bash">
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+To generate this message, Docker took the following steps:
+ 1. The Docker client contacted the Docker daemon.
+ 2. The Docker daemon pulled the "hello-world" image from the Docker Hub.
+    (amd64)
+ 3. The Docker daemon created a new container from that image which runs the
+    executable that produces the output you are currently reading.
+ 4. The Docker daemon streamed that output to the Docker client, which sent it
+    to your terminal.
+
+To try something more ambitious, you can run an Ubuntu container with:
+ $ docker run -it ubuntu bash
+
+Share images, automate workflows, and more with a free Docker ID:
+ https://hub.docker.com/
+
+For more examples and ideas, visit:
+ https://docs.docker.com/get-started/
+</code></pre>
+</details>
+
+开拉，大概 `1.6G`：
+```bash
+docker pull qzhhhi/rmcs-develop:latest
+```
+
+### 进入 RMCS 开发环境
+
+寻找一个地方，开始克隆仓库：
+
+```bash
+git clone --recurse-submodules https://github.com/Alliance-Algorithm/RMCS.git
+```
+
+标准工作流是使用 `vscode` 的 `Dev Containers` 插件进行开发，所以我们需要下载 `vscode` 后安装相关插件，随后在 `vscode` 打开 RMCS 根目录
+
+在 vscode 中新建终端，键入下面的指令，同步配置文件：
+
+```bash
+cp .vscode/settings.default.json .vscode/settings.json
+```
+
+这会应用我们推荐的 VSCode 配置文件，你也可以按需自行修改配置文件
+
+在拓展列表中，可以看到我们推荐使用的拓展正在安装，你也可以按需自行删减拓展
+
+按 `Ctrl+Shift+P`，在弹出的菜单中选择 `Dev Containers: Reopen in Container`
+
+vscode 将拉起一个 Docker 容器，容器中已配置好完整开发环境，之后所有工作将在容器内进行
+
+执行这一步之前，需先在VScode内安装 [`Dev Containers 扩展`](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+
+如果 Dev Containers 在启动时卡住很长一段时间，可以尝试 [这个解决方案](https://github.com/Alliance-Algorithm/RMCS/blob/main/docs/zh-cn/fix_devcontainer_stuck.md)
