@@ -246,7 +246,10 @@ ros2 launch rmcs_bringup rmcs.launch.py robot:=xxxx
 
 首先需要声明接口：
 ```cmake
-// Component 仅导出为 rmcs_executor::Component 类型的动态链接库，所以在 Component 中区分 `public` 和 `private` 是意义不大的，所以所有函数及变量的声明都可以定义在 `public` 中，也不用特别分类
+// Component 仅导出为 rmcs_executor::Component 类型的动态链接库，
+// 所以在 Component 中区分 `public` 和 `private` 是意义不大的，
+// 所以所有函数及变量的声明都可以定义在 `public` 中，也不用特别分类
+
 // 输出
 OutputInterface<double> output_;
     
