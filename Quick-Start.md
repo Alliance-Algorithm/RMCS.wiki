@@ -155,6 +155,7 @@ ls ${RMCS_PATH}/rmcs_ws/src/rmcs_bringup/config/
 <details>
 <summary>比如这个例子（点击展开）</summary>
 <pre><code class="language-zsh">
+# 没有插入下位机，所以会报错，这是正常现象 
 ubuntu@creeper [22:04:31] [~] 
 -> % ros2 launch rmcs_bringup rmcs.launch.py robot:=tunnel-omni-infantry
 [INFO] [launch]: All log files can be found below /home/ubuntu/.ros/log/2025-12-10-22-04-32-405335-creeper-131324
@@ -168,3 +169,24 @@ ubuntu@creeper [22:04:31] [~]
 [rmcs_executor-1]   what():  Failed to init usb transfer for cboard, see log for detail.
 </code></pre>
 </details>
+
+对于远程设备（运行着 `rmcs-runtime`），我们需要先知道其 IP 地址，然后设置为 `remote`，具体操作如下：
+
+```zsh
+# 手动设置 IP
+set-remote 192.168.1.246
+
+# 使用广播寻找 IP，后缀是 local 的会自动调用寻找逻辑，但这个功能在复杂的网络环境中并不是很灵光
+# 在 2025 赛季我们开发了一个机器人心跳端用于同步数据，这样可以使用网页来查看在线机器人的相关信息
+# 后续应该会有更好的解决方案
+set-remote hostname.local
+
+# 进入目标机器人的 rmcs-runtime 容器中
+ssh-remote
+
+# 同步构建产物至目标机器人的容器中
+sync-remote
+
+# 进入 RMCS 的终端会话中（托管在 `screen` 上）
+attach-remote [-r 重启程序]
+```
