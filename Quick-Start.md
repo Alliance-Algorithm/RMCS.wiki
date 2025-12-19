@@ -182,12 +182,21 @@ ubuntu@creeper [22:04:31] [~]
 # 下载扫描工具
 sudo apt-get install nmap -y
 
-# 然后扫描对应网段
-nmap -sn 192.168.1.0/24
+# 然后扫描对应网段(1,2,3 这几个子网都扫扫，如果用 192.168.0.0/16 那时间会非常长)
+# 2022 端口是 docker 开放的 ssh 端口，用于连接开发容器，可以作为特征
+sudo nmap -p 2022 --open 192.168.1.0/24
+sudo nmap -p 2022 --open 192.168.2.0/24
 
 # 会有类似的输出，根据 hostname 寻找对应的设备即可
-# Nmap scan report for alliance (192.168.1.178)
+Nmap scan report for 192.168.1.246
+Host is up (0.16s latency).
+
+PORT     STATE SERVICE
+2022/tcp open  down
+MAC Address: 50:2F:9B:15:AB:C6 (Intel Corporate)
 ```
+
+然后开始调试：
 
 ```zsh
 # 手动设置 IP
