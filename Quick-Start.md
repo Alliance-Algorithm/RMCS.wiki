@@ -2,6 +2,10 @@
 
 ## 配置开发环境
 
+### 开发镜像介绍
+
+`qzhhhi/rmcs-develop:latest` 是我们维护的开发镜像，由 CI/CD 自动触发构建更新，内含一切运行 RMCS 及相关运行时的依赖，同时我们安装了一套较新的 LLVM 工具链（clang, clangd, clang-format），和较新的 cmake，以更好地支持 cxx 新特性，比如说 module
+
 ### 安装 Docker
 
 0. [各平台 Docker 安装指南](https://docs.docker.com/engine/install/)
