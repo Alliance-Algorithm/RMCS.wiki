@@ -135,6 +135,7 @@ vscode 将拉起一个 Docker 容器，容器中已配置好完整开发环境�
 
 ```bash
 # RMCS 为开发者预先准备好了丰富的开发脚本，具体在 .script/ 目录下
+# 使用 RMCS_USE_LLVM=ON build-rmcs 替换编译工具链，以支持更先进的特性，如 Module
 build-rmcs
 ```
 
