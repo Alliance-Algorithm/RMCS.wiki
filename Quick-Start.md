@@ -236,8 +236,11 @@ attach-remote [-r 重启程序]
 ### 网络配置
 
 - 设置 Hostname: 
-  ```
+  ```bash
+  # For PC
   sudo hostnamectl set-hostname 一个有意义的名字
+  # For RMCS
+  set-hostname 一个有意义的名字
   ```
 - 配置 `netplan`
 
