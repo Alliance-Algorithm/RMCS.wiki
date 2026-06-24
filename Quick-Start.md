@@ -38,6 +38,8 @@ sudo systemctl daemon-reload &&
 sudo systemctl restart docker
 ```
 
+也可以选择配置 Docker 加速源: [配置教程](https://github.com/dongyubin/DockerHub)
+
 这时候就可以拉取镜像了，我们可以先拉取一个 `hello-world` 测试：
 
 ```bash
